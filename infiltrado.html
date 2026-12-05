@@ -1,0 +1,306 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>El Infiltrado</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* Layout: una columna; ajustes arriba, acción principal fija abajo. Ambiente de sala a oscuras con un foco rojo. */
+:root{
+  --bg:#12100f; --card:#211c1a; --line:#433834; --fg:#f4ece4; --mute:#b9aa9e;
+  --red:#ee5a4b; --red-ink:#2b0905; --amber:#f4a63c; --amber-ink:#2a1500; --teal:#52bfae; --teal-ink:#06231e;
+  --display:'Bricolage Grotesque','Trebuchet MS',system-ui,sans-serif;
+  --body:'DM Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--body);font-size:17px;line-height:1.4;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+  padding-block:14px;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
+#app{max-width:520px;margin:0 auto;min-height:100%;display:flex;flex-direction:column;gap:14px}
+h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance;line-height:1.05}
+h1{font-size:2.5rem;font-weight:800;letter-spacing:-.02em}
+h2{font-size:1.6rem;font-weight:800}
+h3{font-size:1.1rem;font-weight:800}
+p{margin:0}
+.mute{color:var(--mute)}
+.lbl{font-size:.75rem;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);font-weight:700}
+button{font:inherit;color:inherit;border:0;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+.btn{background:var(--red);color:var(--red-ink);font-weight:700;border-radius:14px;padding:16px 18px;font-size:1.1rem;width:100%}
+.btn.alt{background:var(--card);color:var(--fg);border:1px solid var(--line)}
+.btn.amber{background:var(--amber);color:var(--amber-ink)}
+.btn.teal{background:var(--teal);color:var(--teal-ink)}
+.btn:active{transform:scale(.98)}
+.btn[disabled]{opacity:.45}
+.row{display:flex;gap:10px}
+.row>*{flex:1;min-width:0}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.icon{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;font-weight:700;font-size:.95rem}
+.sec{display:flex;flex-direction:column;gap:8px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:8px 8px 8px 14px;display:flex;align-items:center;gap:8px;font-weight:500}
+.chip button{background:var(--line);border-radius:50%;width:24px;height:24px;padding:0;font-size:.9rem;line-height:24px}
+.add{display:flex;gap:8px}
+.add input{flex:1;min-width:0;background:var(--card);border:1px solid var(--line);border-radius:12px;color:var(--fg);padding:12px 14px;font:inherit;user-select:text;-webkit-user-select:text}
+.add button{background:var(--line);border-radius:12px;padding:0 16px;font-weight:700}
+.themes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.th{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;text-align:left;display:flex;flex-direction:column;gap:2px}
+.th b{font-family:var(--display);font-size:1.05rem}
+.th span{font-size:.8rem;color:var(--mute)}
+.th.on{border-color:var(--red);background:#2f1e1b}
+.th.on b::after{content:" ✓";color:var(--red)}
+.opt{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 14px}
+.seg{display:flex;gap:6px}
+.seg button{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-weight:700;min-width:44px}
+.seg button.on{background:var(--red);color:var(--red-ink);border-color:var(--red)}
+.stage{flex:1;display:flex;flex-direction:column;justify-content:center;gap:16px}
+.reveal{border-radius:24px;border:2px dashed var(--line);background:var(--card);min-height:260px;padding:22px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:10px;touch-action:none}
+.reveal.show{border-style:solid;border-color:var(--amber)}
+.reveal.show.inf{border-color:var(--red);background:#2f1612}
+.secret{font-family:var(--display);font-weight:800;font-size:2.6rem;line-height:1.05;text-wrap:balance}
+.inf .secret{color:var(--red)}
+.big{font-family:var(--display);font-weight:800;font-size:4.5rem;text-align:center;line-height:1;font-variant-numeric:tabular-nums}
+.who{display:flex;flex-wrap:wrap;gap:8px}
+.who button{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:12px 16px;font-weight:700}
+.who button.on{background:var(--red);color:var(--red-ink);border-color:var(--red)}
+.rank{display:flex;flex-direction:column;gap:8px}
+.rank div{display:flex;justify-content:space-between;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-weight:700}
+.words{display:flex;flex-direction:column;gap:6px;max-height:34vh;overflow:auto}
+.words .chip{justify-content:space-between;border-radius:12px}
+.banner{border-radius:18px;padding:16px;text-align:center;font-family:var(--display);font-weight:800;font-size:1.5rem;line-height:1.15}
+.banner.good{background:var(--teal);color:var(--teal-ink)}
+.banner.bad{background:var(--red);color:var(--red-ink)}
+@media (prefers-reduced-motion:no-preference){.stage>*{animation:in .22s ease-out}@keyframes in{from{opacity:0;transform:translateY(8px)}}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+/* ---------- Temáticas ---------- */
+const THEMES=[
+ {id:'comida',emoji:'🍕',name:'Comida',words:['Paella','Tortilla de patatas','Croquetas','Pizza','Hamburguesa','Sushi','Gazpacho','Lasaña','Churros','Jamón','Tacos','Ensaladilla','Helado','Chocolate','Pulpo','Empanada','Cocido','Tarta de queso','Flan','Pan con tomate','Calamares','Fabada','Hummus','Palomitas']},
+ {id:'animales',emoji:'🦁',name:'Animales',words:['Elefante','Jirafa','Pingüino','Delfín','Camaleón','Murciélago','Koala','Pulpo','Búho','Cocodrilo','Canguro','Mapache','Erizo','Flamenco','Tiburón','Hormiga','Lobo','Panda','Caracol','Loro','Tortuga','Medusa','Zorro','Burro']},
+ {id:'lugares',emoji:'📍',name:'Lugares',words:['Aeropuerto','Biblioteca','Gimnasio','Cine','Playa','Hospital','Supermercado','Estación de tren','Museo','Piscina','Casino','Parque de atracciones','Peluquería','Colegio','Faro','Circo','Cementerio','Hotel','Cárcel','Mercadillo','Cueva','Granja','Spa','Estadio']},
+ {id:'profesiones',emoji:'🧑‍🍳',name:'Profesiones',words:['Bombero','Fontanero','Astronauta','Payaso','Camarero','Piloto','Dentista','Detective','Cartero','Mago','Panadero','Árbitro','Taxista','Periodista','Veterinario','Electricista','Cantante','Arquitecto','Agricultor','Socorrista','Cocinero','Bibliotecario','Cirujano','Torero']},
+ {id:'objetos',emoji:'🏠',name:'Cosas de casa',words:['Aspiradora','Lámpara','Cepillo de dientes','Sartén','Mando de la tele','Paraguas','Almohada','Tostadora','Escoba','Espejo','Reloj despertador','Cafetera','Nevera','Cortina','Tijeras','Calcetines','Llaves','Secador de pelo','Batidora','Cojín','Plancha','Linterna','Enchufe','Zapatillas']},
+ {id:'cine',emoji:'🎬',name:'Películas y series',words:['Titanic','El Rey León','Harry Potter','Shrek','Matrix','Frozen','Toy Story','Star Wars','Jurassic Park','Los Vengadores','La casa de papel','Stranger Things','El Padrino','Up','Buscando a Nemo','Regreso al futuro','Gladiator','Los Simpson','Friends','Juego de Tronos','Pulp Fiction','El Señor de los Anillos','Amélie','Torrente']},
+ {id:'deportes',emoji:'⚽',name:'Deportes y juegos',words:['Fútbol','Baloncesto','Tenis','Natación','Ajedrez','Golf','Ciclismo','Surf','Esgrima','Boxeo','Padel','Esquí','Parchís','Dominó','Póker','Karaoke','Pictionary','Petanca','Voleibol','Atletismo','Rugby','Yoga','Escalada','Bolos']},
+ {id:'famosos',emoji:'⭐',name:'Famosos',words:['Shakira','Messi','Rosalía','Penélope Cruz','Antonio Banderas','Rafa Nadal','Bad Bunny','Julio Iglesias','Pedro Almodóvar','Leo DiCaprio','Taylor Swift','Einstein','Cristiano Ronaldo','Picasso','Frida Kahlo','Michael Jackson','Beyoncé','Mr. Bean','Chiquito de la Calzada','Don Quijote','Napoleón','Cleopatra','Mario Bros','Spiderman']},
+ {id:'mundo',emoji:'🌍',name:'Países y ciudades',words:['París','Nueva York','Tokio','Roma','Egipto','Brasil','Londres','Venecia','Marruecos','Islandia','Australia','Grecia','México','Lisboa','Berlín','Nueva Delhi','Sevilla','Barcelona','Cuba','Noruega','Estambul','Buenos Aires','Dubái','Cancún']},
+ {id:'cena',emoji:'🍷',name:'Cena y restaurante',words:['Menú del día','Propina','Cuenta','Carta de vinos','Servilleta','Brindis','Sobremesa','Aperitivo','Postre','Cubiertos','Reserva','Tapa','Barra','Tenedor','Palillos','Cola de camareros','Café con leche','Copa','Cocina','Mantel','Camarero','Menú degustación','Salero','Pan']}
+];
+const ST={
+  get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},
+  set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+/* ---------- Estado ---------- */
+const $app=document.getElementById('app');
+let S=Object.assign({players:[],themes:['comida','animales'],custom:[],infil:1,minutes:5,hint:true,scores:{}},ST.get('infiltrado-ajustes',{}));
+const save=()=>ST.set('infiltrado-ajustes',S);
+let view='setup',R=null,timer=null,customOpen=false;
+
+/* ---------- Utilidades ---------- */
+let ctx=null;
+function beep(f=660,d=.15,t='sine',v=.15){
+  try{ctx=ctx||new(window.AudioContext||window.webkitAudioContext)();
+  const o=ctx.createOscillator(),g=ctx.createGain();o.type=t;o.frequency.value=f;g.gain.value=v;
+  o.connect(g);g.connect(ctx.destination);g.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+d);o.start();o.stop(ctx.currentTime+d)}catch(e){}
+}
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function pool(){
+  const out=[];
+  S.themes.forEach(id=>{
+    if(id==='mias')S.custom.forEach(w=>out.push({w,t:'Mis palabras'}));
+    else{const t=THEMES.find(x=>x.id===id);if(t)t.words.forEach(w=>out.push({w,t:t.name}))}
+  });
+  return out;
+}
+function drawWord(){
+  const all=pool();
+  let seen=ST.get('infiltrado-vistas',[]);
+  let left=all.filter(o=>!seen.includes(o.w));
+  if(!left.length){seen=[];left=all}
+  const o=left[Math.floor(Math.random()*left.length)];
+  seen.push(o.w);ST.set('infiltrado-vistas',seen);
+  return o;
+}
+function maxInfil(){return S.players.length>=8?3:S.players.length>=6?2:1}
+
+/* ---------- Ajustes ---------- */
+function setup(){
+  const n=S.players.length,p=pool().length;
+  if(S.infil>maxInfil())S.infil=maxInfil();
+  const can=n>=3&&p>0;
+  $app.innerHTML=`
+  <div style="padding-top:10px"><span class="lbl" style="color:var(--red)">Juego de engaño</span><h1>El Infiltrado</h1>
+  <p class="mute" style="margin-top:6px">Todos reciben la misma palabra menos uno. Hablad sin decirla y descubrid quién no la sabe.</p></div>
+  <div class="sec"><h3>Jugadores <span class="mute" style="font-weight:500">(${n}, mínimo 3)</span></h3>
+    <div class="chips">${S.players.map((x,i)=>`<span class="chip">${esc(x)}<button data-del="${i}" aria-label="Quitar ${esc(x)}">×</button></span>`).join('')}</div>
+    <form class="add" id="fp"><input id="nm" maxlength="14" placeholder="Nombre del jugador" autocomplete="off"><button type="submit">Añadir</button></form>
+  </div>
+  <div class="sec"><h3>Temáticas</h3>
+    <div class="themes">${THEMES.map(t=>`<button class="th ${S.themes.includes(t.id)?'on':''}" data-t="${t.id}"><b>${t.emoji} ${t.name}</b><span>${t.words.length} palabras</span></button>`).join('')}
+    <button class="th ${S.themes.includes('mias')?'on':''}" data-t="mias"><b>✏️ Mis palabras</b><span>${S.custom.length} añadidas</span></button></div>
+    <button class="btn alt" id="cw">${customOpen?'Cerrar mis palabras':'Añadir mis palabras'}</button>
+    ${customOpen?`<form class="add" id="fw"><input id="wd" maxlength="30" placeholder="Una palabra o frase" autocomplete="off"><button type="submit">Añadir</button></form>
+      <div class="words">${S.custom.length?S.custom.map((w,i)=>`<span class="chip">${esc(w)}<button data-dw="${i}" aria-label="Quitar ${esc(w)}">×</button></span>`).join(''):'<p class="mute">Aún no hay ninguna. Se activan al marcar "Mis palabras".</p>'}</div>`:''}
+  </div>
+  <div class="sec"><h3>Opciones</h3>
+    <div class="opt"><span>Infiltrados</span><div class="seg" id="si">${[1,2,3].map(k=>`<button data-i="${k}" class="${S.infil===k?'on':''}" ${k>maxInfil()?'disabled style="opacity:.35"':''}>${k}</button>`).join('')}</div></div>
+    <div class="opt"><span>Tiempo de charla</span><div class="seg" id="sm">${[3,5,8,0].map(k=>`<button data-m="${k}" class="${S.minutes===k?'on':''}">${k?k+' min':'Libre'}</button>`).join('')}</div></div>
+    <div class="opt"><span>El infiltrado ve la temática</span><div class="seg" id="sh">${[true,false].map(k=>`<button data-h="${k}" class="${S.hint===k?'on':''}">${k?'Sí':'No'}</button>`).join('')}</div></div>
+  </div>
+  <div style="position:sticky;bottom:0;padding-top:8px;background:linear-gradient(transparent,var(--bg) 30%)">
+    <button class="btn" id="go" ${can?'':'disabled'}>${can?'Empezar partida':n<3?'Faltan jugadores':'Elige una temática con palabras'}</button>
+    ${Object.keys(S.scores).length?'<button class="btn alt" id="sc" style="margin-top:8px">🏆 Marcador</button>':''}
+  </div>`;
+  $app.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{S.players.splice(+b.dataset.del,1);save();render()});
+  document.getElementById('fp').onsubmit=e=>{e.preventDefault();const v=document.getElementById('nm').value.trim();
+    if(v&&S.players.length<12&&!S.players.some(x=>x.toLowerCase()===v.toLowerCase())){S.players.push(v);save()}render();const el=document.getElementById('nm');el&&el.focus()};
+  $app.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{const id=b.dataset.t;
+    S.themes=S.themes.includes(id)?S.themes.filter(x=>x!==id):S.themes.concat(id);save();render()});
+  document.getElementById('cw').onclick=()=>{customOpen=!customOpen;render()};
+  const fw=document.getElementById('fw');
+  if(fw){fw.onsubmit=e=>{e.preventDefault();const v=document.getElementById('wd').value.trim();
+    if(v&&!S.custom.some(x=>x.toLowerCase()===v.toLowerCase())){S.custom.push(v);if(!S.themes.includes('mias'))S.themes.push('mias');save()}render();const el=document.getElementById('wd');el&&el.focus()};
+    $app.querySelectorAll('[data-dw]').forEach(b=>b.onclick=()=>{S.custom.splice(+b.dataset.dw,1);save();render()});}
+  $app.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{S.infil=+b.dataset.i;save();render()});
+  $app.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{S.minutes=+b.dataset.m;save();render()});
+  $app.querySelectorAll('[data-h]').forEach(b=>b.onclick=()=>{S.hint=b.dataset.h==='true';save();render()});
+  document.getElementById('go').onclick=newRound;
+  const sc=document.getElementById('sc');if(sc)sc.onclick=()=>{view='score';render()};
+}
+
+/* ---------- Ronda ---------- */
+function newRound(){
+  const o=drawWord();
+  const order=shuffle(S.players.map((_,i)=>i));
+  R={word:o.w,theme:o.t,infil:order.slice(0,S.infil),idx:0,sel:[],outcome:null,
+     first:Math.floor(Math.random()*S.players.length),shown:false};
+  view='pass';render();
+}
+
+function pass(){
+  const name=S.players[R.idx],isInf=R.infil.includes(R.idx);
+  $app.innerHTML=`<div class="top"><button class="icon" id="bk">← Salir</button><span class="lbl">Jugador ${R.idx+1} de ${S.players.length}</span></div>
+  <div class="stage">
+    <div><p class="lbl">Pasa el móvil a</p><h2 style="font-size:2.6rem;color:var(--amber)">${esc(name)}</h2></div>
+    <div class="reveal" id="rv"><p class="mute">Mantén pulsado para ver tu carta.<br>Suelta para ocultarla.</p></div>
+    <button class="btn" id="nx" disabled>${R.idx+1<S.players.length?'Carta vista, pasar al siguiente':'Carta vista, empezar'}</button>
+  </div>`;
+  const rv=document.getElementById('rv'),nx=document.getElementById('nx');
+  const show=()=>{rv.className='reveal show'+(isInf?' inf':'');
+    rv.innerHTML=isInf?`<span class="lbl">Tu papel</span><div class="secret">ERES EL INFILTRADO</div><p class="mute">${S.hint?'Temática: '+esc(R.theme)+'.<br>':''}Disimula y averigua la palabra.</p>`
+      :`<span class="lbl">La palabra es</span><div class="secret">${esc(R.word)}</div><p class="mute">No la digas. Da pistas sutiles.</p>`;
+    nx.disabled=false;};
+  const hide=()=>{rv.className='reveal';rv.innerHTML='<p class="mute">Oculta. Pulsa de nuevo si necesitas verla.</p>'};
+  rv.addEventListener('pointerdown',e=>{e.preventDefault();show()});
+  ['pointerup','pointerleave','pointercancel'].forEach(ev=>rv.addEventListener(ev,hide));
+  rv.addEventListener('contextmenu',e=>e.preventDefault());
+  nx.onclick=()=>{if(R.idx+1<S.players.length){R.idx++;render()}else{view='talk';R.t0=Date.now();render()}};
+  document.getElementById('bk').onclick=()=>{view='setup';render()};
+}
+
+function talk(){
+  const total=S.minutes*60;
+  $app.innerHTML=`<div class="top"><button class="icon" id="bk">← Salir</button><span class="lbl">Charla</span></div>
+  <div class="stage">
+    <div style="text-align:center"><p class="lbl">Empieza hablando</p><h2 style="font-size:2.6rem;color:var(--amber)">${esc(S.players[R.first])}</h2>
+    <p class="mute" style="margin-top:8px">Por turnos, cada uno dice una palabra o hace una pregunta que no delate la palabra. El infiltrado debe encajar.</p></div>
+    ${total?`<div class="big" id="tm">${fmt(total)}</div>`:`<div class="big" style="font-size:2.4rem;color:var(--mute)">Sin límite de tiempo</div>`}
+    <button class="btn" id="vt">Votar al infiltrado</button>
+  </div>`;
+  document.getElementById('bk').onclick=()=>{clearInterval(timer);view='setup';render()};
+  document.getElementById('vt').onclick=()=>{clearInterval(timer);view='vote';R.sel=[];render()};
+  if(total){
+    const t0=Date.now(),el=document.getElementById('tm');let last=total;
+    timer=setInterval(()=>{
+      const left=Math.max(0,total-Math.floor((Date.now()-t0)/1000));
+      if(left!==last){last=left;el.textContent=fmt(left);if(left<=10&&left>0)beep(600,.08)}
+      if(left<=0){clearInterval(timer);beep(880,.6,'triangle',.25);try{navigator.vibrate&&navigator.vibrate([300,100,300])}catch(e){}
+        view='vote';R.sel=[];render()}
+    },250);
+  }
+}
+const fmt=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+
+function vote(){
+  const k=S.infil;
+  $app.innerHTML=`<div class="top"><button class="icon" id="bk">← Salir</button><span class="lbl">Votación</span></div>
+  <div class="stage">
+    <div><h2>¿Quién es el infiltrado?</h2><p class="mute" style="margin-top:6px">Votad a la vez señalando. Marca ${k===1?'al jugador más votado':'a los '+k+' jugadores más votados'}.</p></div>
+    <div class="who">${S.players.map((p,i)=>`<button data-p="${i}" class="${R.sel.includes(i)?'on':''}">${esc(p)}</button>`).join('')}</div>
+    <button class="btn" id="ok" ${R.sel.length===k?'':'disabled'}>Revelar${R.sel.length===k?'':' ('+R.sel.length+'/'+k+')'}</button>
+  </div>`;
+  document.getElementById('bk').onclick=()=>{view='setup';render()};
+  $app.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{const i=+b.dataset.p;
+    if(R.sel.includes(i))R.sel=R.sel.filter(x=>x!==i);else if(R.sel.length<k)R.sel.push(i);else{R.sel.shift();R.sel.push(i)}render()});
+  document.getElementById('ok').onclick=()=>{
+    const caught=R.infil.every(i=>R.sel.includes(i));
+    R.caught=caught;
+    if(caught){view='guess'}else{finish(false)}
+    render();
+  };
+}
+
+function guess(){
+  $app.innerHTML=`<div class="stage">
+    <div class="banner good">¡Descubierto${S.infil>1?'s':''}!</div>
+    <div style="text-align:center"><p class="lbl">${S.infil>1?'Los infiltrados eran':'El infiltrado era'}</p>
+    <h2 style="font-size:2.2rem;color:var(--red)">${R.infil.map(i=>esc(S.players[i])).join(' y ')}</h2>
+    <p class="mute" style="margin-top:10px">Última oportunidad: ${S.infil>1?'cualquiera de ellos puede':'puede'} decir la palabra en voz alta. Si acierta, se salva.</p></div>
+    <button class="btn teal" id="no">Falló la palabra</button>
+    <button class="btn amber" id="si">Acertó la palabra</button>
+  </div>`;
+  document.getElementById('no').onclick=()=>{finish(false,true);render()};
+  document.getElementById('si').onclick=()=>{finish(true,true);render()};
+}
+
+function finish(infilWins,wasCaught){
+  R.infilWins=infilWins;R.wasCaught=!!wasCaught;
+  const civ=S.players.map((_,i)=>i).filter(i=>!R.infil.includes(i));
+  const add=(i,n)=>{const p=S.players[i];S.scores[p]=(S.scores[p]||0)+n};
+  if(infilWins){R.infil.forEach(i=>add(i,2))}else{civ.forEach(i=>add(i,1))}
+  save();view='result';
+}
+
+function result(){
+  $app.innerHTML=`<div class="stage">
+    <div class="banner ${R.infilWins?'bad':'good'}">${R.infilWins?(R.wasCaught?'El infiltrado acertó la palabra':'El infiltrado se ha escapado'):'¡Gana el grupo!'}</div>
+    <div style="text-align:center"><p class="lbl">La palabra era</p><h2 style="font-size:2.6rem;color:var(--amber)">${esc(R.word)}</h2>
+    <p class="mute" style="margin-top:10px">${S.infil>1?'Infiltrados':'Infiltrado'}: ${R.infil.map(i=>esc(S.players[i])).join(', ')}</p></div>
+    <p class="mute" style="text-align:center">${R.infilWins?'+2 para el infiltrado':'+1 para cada jugador que no era infiltrado'}</p>
+    <button class="btn" id="again">Otra ronda</button>
+    <div class="row"><button class="btn alt" id="sc">🏆 Marcador</button><button class="btn alt" id="st">Ajustes</button></div>
+  </div>`;
+  document.getElementById('again').onclick=newRound;
+  document.getElementById('sc').onclick=()=>{view='score';render()};
+  document.getElementById('st').onclick=()=>{view='setup';render()};
+}
+
+function score(){
+  const rows=Object.entries(S.scores).sort((a,b)=>b[1]-a[1]);
+  $app.innerHTML=`<div class="top"><button class="icon" id="bk">← Volver</button><span class="lbl">Marcador</span></div>
+  <h2>Puntos</h2>
+  <div class="rank">${rows.length?rows.map(([n,v],i)=>`<div><span>${i===0?'🥇 ':''}${esc(n)}</span><span>${v}</span></div>`).join(''):'<p class="mute">Aún no hay partidas.</p>'}</div>
+  ${rows.length?'<button class="btn alt" id="rs">Poner a cero</button>':''}`;
+  document.getElementById('bk').onclick=()=>{view=R&&R.infilWins!==undefined&&R.word?'result':'setup';render()};
+  const r=document.getElementById('rs');if(r)r.onclick=()=>{S.scores={};save();render()};
+}
+
+function render(){
+  clearInterval(timer);
+  ({setup,pass,talk,vote,guess,result,score}[view])();
+}
+(async()=>{try{if(navigator.wakeLock)await navigator.wakeLock.request('screen')}catch(e){}})();
+render();
+</script>
+</body>
+</html>
