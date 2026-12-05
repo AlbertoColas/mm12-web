@@ -1,0 +1,291 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>Juegos de Sobremesa</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* Layout: una sola columna, una carta grande en el centro y botones al pulgar. Luz de vela sobre mantel oscuro. */
+:root{
+  --bg:#1a1210; --card:#2a1d19; --line:#4a342d; --fg:#f7ecdc; --mute:#c2ad9a;
+  --amber:#f4a63c; --amber-ink:#2a1500; --teal:#52bfae; --teal-ink:#06231e; --rose:#e8766a;
+  --display:'Bricolage Grotesque','Trebuchet MS',system-ui,sans-serif;
+  --body:'DM Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--body);font-size:17px;line-height:1.4;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+  padding-block:14px;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+#app{max-width:520px;margin:0 auto;min-height:100%;display:flex;flex-direction:column;gap:14px}
+h1,h2{font-family:var(--display);margin:0;text-wrap:balance;line-height:1.05}
+h1{font-size:2.5rem;font-weight:800;letter-spacing:-.02em}
+h2{font-size:1.5rem;font-weight:800}
+p{margin:0}
+.mute{color:var(--mute)}
+.small{font-size:.85rem}
+.lbl{font-size:.75rem;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);font-weight:700}
+button{font:inherit;color:inherit;border:0;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+.btn{background:var(--amber);color:var(--amber-ink);font-weight:700;border-radius:14px;padding:16px 18px;font-size:1.1rem;width:100%}
+.btn.alt{background:var(--card);color:var(--fg);border:1px solid var(--line)}
+.btn.teal{background:var(--teal);color:var(--teal-ink)}
+.btn:active{transform:scale(.98)}
+.btn[disabled]{opacity:.5}
+.row{display:flex;gap:10px}
+.row>*{flex:1;min-width:0}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.icon{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;font-weight:700;font-size:.95rem}
+.hero{padding-top:18px;display:flex;flex-direction:column;gap:6px}
+.hero .tag{color:var(--amber);font-weight:700}
+.modes{display:flex;flex-direction:column;gap:10px}
+.mode{display:flex;flex-direction:column;gap:2px;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;width:100%}
+.mode b{font-family:var(--display);font-size:1.25rem}
+.mode span{color:var(--mute);font-size:.92rem}
+.mode:active{border-color:var(--amber)}
+.players{display:flex;flex-wrap:wrap;gap:8px}
+.chip{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:8px 8px 8px 14px;display:flex;align-items:center;gap:8px;font-weight:500}
+.chip button{background:var(--line);border-radius:50%;width:24px;height:24px;line-height:24px;padding:0;font-size:.9rem}
+.add{display:flex;gap:8px}
+.add input{flex:1;min-width:0;background:var(--card);border:1px solid var(--line);border-radius:12px;color:var(--fg);padding:12px 14px;font:inherit;user-select:text;-webkit-user-select:text}
+.add button{background:var(--line);border-radius:12px;padding:0 16px;font-weight:700}
+.stage{flex:1;display:flex;flex-direction:column;justify-content:center;gap:16px;min-height:0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:26px 22px;display:flex;flex-direction:column;gap:12px;
+  box-shadow:0 18px 50px rgba(0,0,0,.35)}
+.card .q{font-family:var(--display);font-weight:800;font-size:1.85rem;line-height:1.15;text-wrap:balance}
+.card .q em{font-style:normal;color:var(--amber)}
+.opts{display:flex;flex-direction:column;gap:10px}
+.opt{border-radius:18px;padding:20px 18px;font-family:var(--display);font-weight:800;font-size:1.4rem;line-height:1.15;text-wrap:balance;display:flex;gap:12px;align-items:center}
+.opt i{font-style:normal;font-size:.8rem;letter-spacing:.1em;opacity:.7;font-family:var(--body);font-weight:700}
+.opt.a{background:var(--amber);color:var(--amber-ink)}
+.opt.b{background:var(--teal);color:var(--teal-ink)}
+.big{font-family:var(--display);font-weight:800;font-size:5.5rem;text-align:center;line-height:1;color:var(--amber)}
+.bar{height:10px;border-radius:99px;background:var(--line);overflow:hidden}
+.bar>i{display:block;height:100%;width:100%;background:var(--amber);transform-origin:left}
+.who{display:flex;flex-wrap:wrap;gap:8px}
+.who button{background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:10px 14px;font-weight:700}
+.who button.on{background:var(--amber);color:var(--amber-ink);border-color:var(--amber)}
+.rank{display:flex;flex-direction:column;gap:8px}
+.rank div{display:flex;justify-content:space-between;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-weight:700}
+.dots{display:flex;gap:6px;justify-content:center}
+.dots i{width:8px;height:8px;border-radius:50%;background:var(--line)}
+.dots i.on{background:var(--amber)}
+@media (prefers-reduced-motion:no-preference){.card{animation:in .25s ease-out}@keyframes in{from{opacity:0;transform:translateY(10px)}}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+/* ---------- Contenido ---------- */
+const MODES={
+ prob:{emoji:'👉',name:'¿Quién es más probable?',desc:'Cuenta atrás y todos señaláis a la vez.',cards:[
+  'que se quede dormido en el cine','que acabe en otro país por un impulso','que llegue tarde a su propia boda',
+  'que olvide el cumpleaños de alguien muy cercano','que se haga famoso sin querer','que se pierda con el GPS puesto',
+  'que sobreviva un mes en una isla desierta','que llore con un anuncio','que le toque la lotería y lo pierda todo en un año',
+  'que monte un negocio absurdo y le salga bien','que mande un mensaje a la persona equivocada','que se líe con el camarero',
+  'que se quede encerrado fuera de casa en pijama','que cante en un karaoke sin que se lo pidan','que se apunte a un maratón sin entrenar',
+  'que adopte diez gatos','que gane una discusión que ni era suya','que acabe viviendo en el campo con cabras',
+  'que olvide dónde ha aparcado','que sea el primero en hacerse mayor de verdad','que entre en una secta sin darse cuenta',
+  'que le dé un ataque de risa en un funeral','que se ponga a bailar encima de una mesa','que sea espía y nadie lo sepa',
+  'que se compre algo carísimo y no lo use nunca','que se quede dormido en una videollamada importante','que se case en Las Vegas',
+  'que se enfade por un juego de mesa','que se coma lo del plato de otro sin pedir permiso','que tenga una libreta con todos sus secretos',
+  'que se haga un tatuaje del que se arrepienta','que escriba un libro','que cuente un secreto que no debía',
+  'que se escape de una fiesta sin despedirse','que acabe de presidente del gobierno','que se pase tres días sin mirar el móvil',
+  'que esté el último en recoger la mesa','que se ría solo recordando algo','que llame "mamá" a la profesora o al jefe',
+  'que se haga vegano de un día para otro','que convierta una cena en una fiesta hasta las 5 de la mañana']},
+ nunca:{emoji:'🙊',name:'Yo nunca',desc:'Quien lo haya hecho levanta la mano y cuenta la historia.',cards:[
+  'Yo nunca me he quedado dormido en el transporte público y me he pasado de parada','Yo nunca he fingido que me gustaba un regalo',
+  'Yo nunca he mirado el móvil de otra persona sin permiso','Yo nunca he mentido en una entrevista de trabajo',
+  'Yo nunca he cantado en la ducha a pleno pulmón','Yo nunca he llorado viendo una película de dibujos',
+  'Yo nunca me he colado en un sitio sin pagar','Yo nunca he escrito un mensaje y lo he borrado sin enviarlo mil veces',
+  'Yo nunca he dicho "ya voy" estando todavía en la cama','Yo nunca he buscado a mi ex en redes sociales',
+  'Yo nunca he fingido que no veía un mensaje','Yo nunca he saludado a alguien que no me saludaba a mí',
+  'Yo nunca me he echado la siesta y he despertado sin saber en qué día estaba','Yo nunca he roto algo y he echado la culpa a otra persona',
+  'Yo nunca he comido algo del suelo','Yo nunca he hablado solo en voz alta en la calle',
+  'Yo nunca he hecho como que sabía hablar un idioma que no sé','Yo nunca he mandado un mensaje al chat equivocado',
+  'Yo nunca he llegado a casa y me he dado cuenta de que llevaba la camiseta del revés','Yo nunca he copiado en un examen',
+  'Yo nunca me he enamorado de un personaje de ficción','Yo nunca he guardado un número y no he sabido de quién era',
+  'Yo nunca he mirado las estrellas e imaginado que era astronauta','Yo nunca he comido helado para cenar',
+  'Yo nunca he cancelado un plan diciendo que estaba enfermo estando perfectamente','Yo nunca he reído tan fuerte que me he quedado sin aire',
+  'Yo nunca me he perdido en mi propia ciudad','Yo nunca me he puesto una prenda para ver si me quedaba bien y la he devuelto con la etiqueta puesta',
+  'Yo nunca he contado un chiste y nadie se ha reído','Yo nunca he fingido una llamada para huir de una conversación',
+  'Yo nunca he visto una serie entera en un fin de semana','Yo nunca he bailado solo en el salón',
+  'Yo nunca he llegado a un sitio y he olvidado a qué iba','Yo nunca he pedido en un restaurante algo sin saber lo que era',
+  'Yo nunca he dicho "te quiero" por error a quien no tocaba','Yo nunca he escuchado a escondidas una conversación ajena',
+  'Yo nunca he pedido perdón sin saber muy bien por qué','Yo nunca he sacado nota en algo sin haber estudiado',
+  'Yo nunca he hecho "me gusta" a una foto antigua de alguien sin querer','Yo nunca he regalado algo que me habían regalado a mí']},
+ pref:{emoji:'⚖️',name:'¿Qué preferirías?',desc:'Dos opciones, una decisión y a defenderla.',cards:[
+  ['Poder volar','Ser invisible'],['Vivir sin música','Vivir sin películas'],['Viajar al pasado','Viajar al futuro'],
+  ['Hablar todos los idiomas','Hablar con los animales'],['Comer solo pizza el resto de tu vida','Comer solo pasta el resto de tu vida'],
+  ['Nunca más tener que cocinar','Nunca más tener que limpiar'],['Playa para siempre','Montaña para siempre'],
+  ['Saber cuándo vas a morir','Saber cómo vas a morir'],['Ser famoso y criticado','Ser desconocido y feliz'],
+  ['Dormir 4 horas y estar fresco','Dormir 12 horas y estar cansado'],['Tener mil amigos','Tener un solo amigo de verdad'],
+  ['Ganar un millón hoy','Ganar mil euros al día de por vida'],['Perder el móvil un mes','Perder la tele un año'],
+  ['Vivir en una ciudad enorme','Vivir en un pueblo diminuto'],['Siempre tener frío','Siempre tener calor'],
+  ['Saber leer la mente','Poder parar el tiempo'],['Una cena perfecta una vez al año','Cenas normales cada día'],
+  ['Siempre llegar 20 minutos tarde','Siempre llegar 2 horas antes'],['No volver a usar redes sociales','No volver a ver series'],
+  ['Cantar bien pero sin voz de hablar','Hablar con voz graciosa para siempre'],['Mudarte a otro país hoy','No viajar fuera nunca más'],
+  ['Revivir tu mejor día','Vivir el mejor día que aún no has tenido'],['Comer todo muy picante','Comer todo sin sal'],
+  ['Una mascota que habla','Un robot que cocina'],['Poder teletransportarte','Poder leer cualquier libro en 5 minutos'],
+  ['Ser el más listo del grupo','Ser el más divertido del grupo'],['Perder la memoria de tus 10 años más felices','No poder crear nuevos recuerdos'],
+  ['Una casa gigante sin vecinos','Un piso pequeño en el mejor sitio'],['Ver siempre el final de la peli primero','No ver nunca el final'],
+  ['Que todos oigan tus pensamientos un día','Oír tú los de los demás un día'],['Dormir en una cueva','Dormir en un árbol'],
+  ['Ser un gran cocinero','Ser un gran bailarín'],['Un trabajo que te encanta con poco sueldo','Un trabajo que odias con mucho sueldo'],
+  ['Volver a los 18','Saltar a los 60 con todo resuelto'],['Sin internet un año','Sin coche un año']]},
+ habla:{emoji:'⏱️',name:'Habla ya',desc:'Un tema y 10 segundos para decir tres cosas.',cards:[
+  'tres películas que has visto más de dos veces','tres comidas que no soportas','tres países que quieres visitar',
+  'tres cosas que haces cuando no puedes dormir','tres cantantes que sabes cantar de memoria','tres lugares donde has pasado vergüenza',
+  'tres regalos que te gustaría recibir','tres cosas que llevas siempre en el bolso o en los bolsillos','tres marcas de coche',
+  'tres cosas que se hacen en una playa','tres profesiones que nunca harías','tres personajes de dibujos animados',
+  'tres cosas que encuentras en una cocina','tres excusas para llegar tarde','tres series que has abandonado a medias',
+  'tres animales que empiezan por C','tres cosas que dan miedo','tres cosas que huelen bien',
+  'tres cosas que se rompen fácilmente','tres capitales europeas','tres cosas redondas','tres deportes que no sean fútbol',
+  'tres nombres de persona que empiezan por M','tres cosas rojas','tres cosas que se hacen en una boda',
+  'tres frutas tropicales','tres cosas que se pierden a menudo','tres canciones de verano','tres cosas que no deberías decir en una primera cita',
+  'tres juegos de mesa','tres cosas que hay en una oficina','tres cosas que lleva un superhéroe','tres postres',
+  'tres cosas que hacer un domingo de lluvia','tres cosas que se comen con las manos','tres ríos','tres razones para felicitar a alguien',
+  'tres idiomas, aunque no los hables']}
+};
+
+/* ---------- Estado ---------- */
+const $app=document.getElementById('app');
+let players=[],view='home',mode=null,card=null,phase='idle',timer=null,turn=0,voted=[];
+const store={
+  get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},
+  set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+};
+players=store.get('sobremesa-jugadores',[]);
+let score=store.get('sobremesa-marcador',{});
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+function pick(m){
+  const list=MODES[m].cards, key='sobremesa-vistas-'+m;
+  let seen=store.get(key,[]);
+  let pool=list.map((_,i)=>i).filter(i=>!seen.includes(i));
+  if(!pool.length){seen=[];pool=list.map((_,i)=>i)}
+  const i=pool[Math.floor(Math.random()*pool.length)];
+  seen.push(i);store.set(key,seen);
+  return list[i];
+}
+
+/* ---------- Sonido ---------- */
+let ctx=null;
+function beep(f=660,d=.15,t='sine',v=.15){
+  try{
+    ctx=ctx||new (window.AudioContext||window.webkitAudioContext)();
+    const o=ctx.createOscillator(),g=ctx.createGain();
+    o.type=t;o.frequency.value=f;g.gain.value=v;
+    o.connect(g);g.connect(ctx.destination);
+    g.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+d);
+    o.start();o.stop(ctx.currentTime+d);
+  }catch(e){}
+}
+const buzz=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
+
+/* ---------- Pantallas ---------- */
+function render(){
+  clearInterval(timer);
+  if(view==='home')return home();
+  if(view==='score')return board();
+  game();
+}
+
+function home(){
+  $app.innerHTML=`
+  <div class="hero"><span class="tag lbl">Para la mesa</span><h1>Sobremesa</h1>
+  <p class="mute">Cuatro juegos para pasar el café. Un móvil en el centro y nada más.</p></div>
+  <div><p class="lbl" style="margin-bottom:8px">Jugadores (opcional)</p>
+    <div class="players" id="chips">${players.map((p,i)=>`<span class="chip">${esc(p)}<button data-del="${i}" aria-label="Quitar ${esc(p)}">×</button></span>`).join('')}</div>
+    <form class="add" id="f" style="margin-top:8px"><input id="nm" maxlength="14" placeholder="Añade un nombre" autocomplete="off"><button type="submit">Añadir</button></form>
+  </div>
+  <div class="modes">${Object.entries(MODES).map(([k,m])=>`<button class="mode" data-m="${k}"><b>${m.emoji} ${m.name}</b><span>${m.desc}</span></button>`).join('')}</div>
+  <button class="btn alt" id="sc">🏆 Marcador de los más señalados</button>`;
+  $app.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{players.splice(+b.dataset.del,1);store.set('sobremesa-jugadores',players);render()});
+  $app.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>start(b.dataset.m));
+  document.getElementById('f').onsubmit=e=>{e.preventDefault();const v=document.getElementById('nm').value.trim();
+    if(v&&players.length<12&&!players.includes(v)){players.push(v);store.set('sobremesa-jugadores',players)}render();
+    const n=document.getElementById('nm');n&&n.focus()};
+  document.getElementById('sc').onclick=()=>{view='score';render()};
+}
+
+function board(){
+  const rows=Object.entries(score).sort((a,b)=>b[1]-a[1]);
+  $app.innerHTML=`<div class="top"><button class="icon" id="bk">← Inicio</button><span class="lbl">Marcador</span></div>
+  <h2>Los más señalados</h2>
+  <div class="rank">${rows.length?rows.map(([n,v],i)=>`<div><span>${i===0?'🥇 ':''}${esc(n)}</span><span>${v}</span></div>`).join(''):'<p class="mute">Todavía nadie. Juega a ¿Quién es más probable? y apunta quién recibe más dedos.</p>'}</div>
+  ${rows.length?'<button class="btn alt" id="rs">Poner a cero</button>':''}`;
+  document.getElementById('bk').onclick=()=>{view='home';render()};
+  const r=document.getElementById('rs');if(r)r.onclick=()=>{score={};store.set('sobremesa-marcador',score);render()};
+}
+
+function start(m){mode=m;view='game';card=pick(m);phase='idle';voted=[];render()}
+function next(){card=pick(mode);phase='idle';voted=[];if(mode==='habla')turn++;render()}
+
+function game(){
+  const m=MODES[mode];
+  const head=`<div class="top"><button class="icon" id="bk">← Inicio</button><span class="lbl">${m.emoji} ${m.name}</span></div>`;
+  let body='';
+  if(mode==='prob'){
+    const named=players.length>0;
+    body=`<div class="card"><span class="lbl">¿Quién es más probable…</span><div class="q">${esc(card)}?</div></div>`;
+    if(phase==='idle')body+=`<button class="btn" id="go">Cuenta atrás y señalar</button>`;
+    else if(phase==='count')body+=`<div class="big" id="n">3</div>`;
+    else{
+      body+=`<div class="big" style="font-size:2.6rem;color:var(--fg)">¡Señalad!</div>`;
+      if(named)body+=`<p class="lbl">¿Quién se llevó más dedos?</p><div class="who">${players.map((p,i)=>`<button data-w="${i}" class="${voted.includes(p)?'on':''}">${esc(p)}</button>`).join('')}</div>`;
+      body+=`<button class="btn" id="nx">Siguiente</button>`;
+    }
+  }else if(mode==='nunca'){
+    body=`<div class="card"><span class="lbl">Yo nunca</span><div class="q">${esc(card.replace(/^Yo nunca /,''))}</div></div>
+    <p class="mute" style="text-align:center">Si lo has hecho, levanta la mano y cuenta la historia.</p><button class="btn" id="nx">Siguiente</button>`;
+  }else if(mode==='pref'){
+    body=`<div class="opts"><div class="opt a"><i>A</i>${esc(card[0])}</div><div class="opt b"><i>B</i>${esc(card[1])}</div></div>`;
+    if(phase==='idle')body+=`<button class="btn" id="go">Cuenta atrás y elegir</button>`;
+    else if(phase==='count')body+=`<div class="big" id="n">3</div>`;
+    else body+=`<div class="big" style="font-size:2.2rem;color:var(--fg)">¡Mano izquierda = A, derecha = B!</div><button class="btn" id="nx">Siguiente</button>`;
+  }else{
+    const who=players.length?players[turn%players.length]:null;
+    body=`${who?`<p class="lbl">Turno de</p><h2 style="font-size:2.4rem;color:var(--amber)">${esc(who)}</h2>`:''}
+    <div class="card"><span class="lbl">Di rápido</span><div class="q">${esc(card)}</div></div>`;
+    if(phase==='idle')body+=`<button class="btn" id="go">¡Empezar 10 segundos!</button>`;
+    else if(phase==='count')body+=`<div class="big" id="n">10</div><div class="bar"><i id="br"></i></div>`;
+    else body+=`<div class="big" style="font-size:2.6rem;color:var(--rose)">¡Tiempo!</div><button class="btn" id="nx">Siguiente jugador</button>`;
+  }
+  $app.innerHTML=head+`<div class="stage">${body}</div>`;
+  document.getElementById('bk').onclick=()=>{clearInterval(timer);view='home';render()};
+  const nx=document.getElementById('nx');if(nx)nx.onclick=next;
+  const go=document.getElementById('go');if(go)go.onclick=()=>countdown();
+  $app.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{
+    const p=players[+b.dataset.w];
+    if(voted.includes(p)){voted=voted.filter(x=>x!==p);score[p]=Math.max(0,(score[p]||0)-1);if(!score[p])delete score[p]}
+    else{voted.push(p);score[p]=(score[p]||0)+1}
+    store.set('sobremesa-marcador',score);b.classList.toggle('on')});
+}
+
+function countdown(){
+  phase='count';
+  const total=mode==='habla'?10:3;
+  let n=total;
+  render();
+  const el=document.getElementById('n'),br=document.getElementById('br');
+  beep(520,.12);
+  const t0=Date.now();
+  timer=setInterval(()=>{
+    const left=total-(Date.now()-t0)/1000;
+    if(br)br.style.transform='scaleX('+Math.max(0,left/total)+')';
+    const c=Math.max(0,Math.ceil(left));
+    if(c!==n){n=c;if(el)el.textContent=n;if(n>0)beep(520+ (mode==='habla'&&n<=3?200:0),.1)}
+    if(left<=0){clearInterval(timer);phase='done';beep(880,.5,'triangle',.25);buzz(mode==='habla'?[200,80,200]:80);render()}
+  },100);
+}
+
+/* Mantener la pantalla encendida durante la cena */
+(async()=>{try{if(navigator.wakeLock)await navigator.wakeLock.request('screen')}catch(e){}})();
+render();
+</script>
+</body>
+</html>
