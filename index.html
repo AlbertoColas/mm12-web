@@ -118,8 +118,9 @@
   .hero p.lede{
     font-size: 18px; color: var(--ink-soft); margin: 22px auto 0; max-width: 56ch;
   }
-  .hero-collage{
+  .hero-video{
     display: block; width: 100%; max-width: 680px; margin: 32px auto 0;
+    aspect-ratio: 1080 / 608; object-fit: cover; border-radius: 20px;
   }
   .hero-cta{ margin-top: 30px; position: relative; display: inline-block; }
   .hero-micro{ display: block; margin-top: 14px; font-size: 13.5px; color: var(--ink-soft); }
@@ -159,7 +160,10 @@
     display: block; font-family: var(--font-display); font-weight: 900; color: var(--teal);
     font-size: clamp(1.7rem, 3vw, 2.3rem); font-variant-numeric: tabular-nums;
   }
-  .hero-stat span{ display: block; margin-top: 4px; font-size: 12.5px; color: var(--ink-soft); font-weight: 600; }
+  .hero-stat > span{ display: block; margin-top: 4px; font-size: 12.5px; color: var(--ink-soft); font-weight: 600; }
+
+  .hero-stat small{ font-size: .6em; font-weight: 800; }
+  .stat-cell small{ font-size: .48em; font-weight: 800; }
 
   /* ---- Section head ---- */
   .section-head{ text-align: center; max-width: 700px; margin: 0 auto 44px; }
@@ -176,14 +180,14 @@
   @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) .stat-card-row{ background: var(--bg-alt); } }
   :root[data-theme="dark"] .stat-card-row{ background: var(--bg-alt); }
   @media (max-width: 720px){ .stat-card-row{ grid-template-columns: 1fr; } }
-  .stat-cell{ padding: 26px 20px; text-align: center; border-right: 1px solid var(--line); }
+  .stat-cell{ padding: 26px 8px; text-align: center; border-right: 1px solid var(--line); }
   .stat-cell:last-child{ border-right: none; }
   @media (max-width: 720px){
     .stat-cell{ border-right: none; border-bottom: 1px solid var(--line); }
     .stat-cell:last-child{ border-bottom: none; }
   }
   .stat-cell strong{ display: block; font-family: var(--font-display); font-weight: 900; font-size: clamp(1.6rem, 3vw, 2.1rem); color: var(--ink); }
-  .stat-cell span{ display: block; margin-top: 4px; font-size: 13px; color: var(--ink-soft); font-weight: 600; }
+  .stat-cell > span{ display: block; margin-top: 4px; font-size: 13px; color: var(--ink-soft); font-weight: 600; }
 
   /* ---- Testimonial example cards ---- */
   .note-inline{
@@ -384,31 +388,6 @@
 })();
 </script>
 
-<script>
-document.addEventListener('DOMContentLoaded', function(){
-  var els = [document.getElementById('commStat1'), document.getElementById('commStat2')].filter(Boolean);
-  if (!els.length) return;
-  var base = 400000 + Math.floor(Math.random() * 900);
-  try{
-    var saved = parseInt(localStorage.getItem('mm12CommCount'), 10);
-    if (!isNaN(saved) && saved > base) base = saved;
-  }catch(e){}
-
-  function render(){
-    var text = '+' + base.toLocaleString('es-ES');
-    els.forEach(function(el){ el.textContent = text; });
-  }
-  render();
-
-  function tick(){
-    base += 1 + Math.floor(Math.random() * 45);
-    render();
-    try{ localStorage.setItem('mm12CommCount', String(base)); }catch(e){}
-    setTimeout(tick, 4000 + Math.random() * 5000);
-  }
-  setTimeout(tick, 3000 + Math.random() * 3000);
-});
-</script>
 
 
 <div class="topbar">
@@ -426,7 +405,9 @@ document.addEventListener('DOMContentLoaded', function(){
 
     <p class="lede">Tu cuerpo ha cambiado en esta etapa, y necesita un método distinto — no más fuerza de voluntad. Así es exactamente como te acompañamos, paso a paso.</p>
 
-    <img class="hero-collage" src="assets/a001.png" alt="Mujeres del programa MM12 entrenando y compartiendo en comunidad">
+    <video class="hero-video" autoplay muted loop playsinline preload="auto" poster="assets/evento-poster.jpg" aria-label="Alumnas del programa MM12 y Alberto en el evento presencial">
+      <source src="assets/evento.mp4" type="video/mp4">
+    </video>
 
     <div class="hero-cta">
       <a class="btn btn-primary" href="https://wa.link/9xhkjb" target="_blank" rel="noopener"><svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path fill="#fff" d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.79.47 3.47 1.35 4.98L2 22l5.25-1.38a9.85 9.85 0 0 0 4.79 1.22h.01c5.46 0 9.91-4.45 9.91-9.91C21.96 6.45 17.5 2 12.04 2Zm5.78 14.02c-.24.68-1.19 1.24-1.95 1.4-.53.11-1.22.2-3.54-.76-2.97-1.23-4.88-4.23-5.03-4.43-.15-.2-1.2-1.6-1.2-3.05 0-1.45.76-2.16 1.03-2.46.27-.3.59-.37.78-.37.2 0 .39 0 .56.01.18.01.42-.07.66.5.24.58.83 2.01.9 2.16.07.15.12.33.02.53-.1.2-.15.32-.3.5-.15.18-.31.4-.44.53-.15.15-.3.31-.13.6.17.3.76 1.25 1.63 2.03 1.12 1 2.06 1.31 2.36 1.46.3.15.48.13.66-.08.18-.2.76-.88.96-1.18.2-.3.4-.25.66-.15.27.1 1.7.8 1.99.94.29.15.48.22.55.34.07.13.07.73-.17 1.41Z"/></svg>Escríbeme ahora →</a>
@@ -436,7 +417,7 @@ document.addEventListener('DOMContentLoaded', function(){
     <div class="hero-proof" style="margin-top: 40px;">
       <div class="hero-stat"><strong>+500</strong><span>Mujeres ayudadas</span></div>
       <div class="hero-stat"><strong>+10 años</strong><span>De experiencia</span></div>
-      <div class="hero-stat"><strong id="commStat1">+400.000</strong><span>Instagram + TikTok + Facebook</span></div>
+      <div class="hero-stat"><strong><span class="followers">+529.010</span> <small>seguidores</small></strong><span>Instagram + TikTok + Facebook</span></div>
     </div>
   </div>
 </header>
@@ -452,7 +433,7 @@ document.addEventListener('DOMContentLoaded', function(){
     <div class="stat-card-row">
       <div class="stat-cell"><strong>+500</strong><span>Mujeres ayudadas</span></div>
       <div class="stat-cell"><strong>+10 años</strong><span>De experiencia</span></div>
-      <div class="stat-cell"><strong id="commStat2">+400.000</strong><span>Instagram + TikTok + Facebook</span></div>
+      <div class="stat-cell"><strong><span class="followers">+529.010</span> <small>seguidores</small></strong><span>Instagram + TikTok + Facebook</span></div>
     </div>
 
     <div class="transform-grid">
@@ -725,5 +706,31 @@ document.addEventListener('DOMContentLoaded', function(){
     </div>
   </div>
 </footer>
+
+<script>
+fetch('assets/seguidores.json', { cache: 'no-cache' }).then(function(r){ return r.json(); }).then(function(d){
+  var els = document.querySelectorAll('.followers');
+  function show(n){ els.forEach(function(el){ el.textContent = '+' + Math.round(n).toString().replace(/\B(?=(\d{3})+$)/g, '.'); }); }
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || d.total <= d.anterior){ show(d.total); return; }
+  var start, ms = 6000;
+  function step(t){
+    start = start || t;
+    var p = Math.min((t - start) / ms, 1);
+    show(d.anterior + (d.total - d.anterior) * p);
+    if (p < 1) requestAnimationFrame(step);
+  }
+  show(d.anterior);
+  new IntersectionObserver(function(e, o){
+    if (e.some(function(x){ return x.isIntersecting; })){ o.disconnect(); requestAnimationFrame(step); }
+  }).observe(els[0]);
+}).catch(function(){});
+</script>
+
+<script>
+if (window.matchMedia('(prefers-reduced-motion: reduce)').matches){
+  var heroVideo = document.querySelector('.hero-video');
+  heroVideo.pause(); heroVideo.removeAttribute('autoplay'); heroVideo.controls = true;
+}
+</script>
 
 </body></html>
