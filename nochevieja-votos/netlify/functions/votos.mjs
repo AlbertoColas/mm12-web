@@ -1,7 +1,7 @@
 import { getStore } from "@netlify/blobs"
 
 const PEOPLE = ["andrea-piqueras", "andrea-plaza", "borja", "laura", "paula", "alberto"]
-const DISHES = ["gambas", "tartar", "hummus", "brioche", "pulpo", "carrillera",
+const DISHES = ["gambas", "tartar", "brioche", "pulpo", "carrillera",
   "limon", "frambuesa", "avellana", "naranja", "brownie"]
 
 const json = (body, status = 200) =>

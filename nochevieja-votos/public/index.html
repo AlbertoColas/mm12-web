@@ -38,7 +38,8 @@ nav{display:grid;grid-template-columns:1fr 1fr;gap:8px;position:sticky;top:0;bac
 .bar{height:10px;background:#ece5d9;border-radius:5px;overflow:hidden;margin:6px 0}
 .bar i{display:block;height:100%;background:#7d8668}.first .bar i{background:#b8923f}
 .first .top span{font-weight:700;font-size:25px}
-.det{font-size:16px;color:var(--soft)}
+.det{list-style:none;margin:8px 0 0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:2px 20px;font-size:17px}
+.det li{display:flex;justify-content:space-between}.det b{font-size:19px}
 .prog{list-style:none;padding:0;margin:14px 0 20px;text-align:left}
 .prog li{display:flex;justify-content:space-between;border-bottom:1px solid #e4d8c5;padding:8px 0}
 .reveal{padding:0 20px}
@@ -70,7 +71,6 @@ const MENU=[
  ["Para abrir boca",[["gambas","Gambas de bienvenida",""]]],
  ["Los pequeños grandes pases",[
   ["tartar","Coral de la última noche","Tartar de mango, aguacate y salmón con lima en oblea de arroz crujiente."],
-  ["hummus","Un hummus con mucho cuento","Hummus clásico, zanahoria salteada, pimentón y miel."],
   ["brioche","El brioche que se viene arriba","Crema de aguacate, bacon y yema curada."],
   ["pulpo","Un pulpo en las alturas","Vasito de puré de patata con pulpo, pimentón y aceite."]]],
  ["Plato principal",[["carrillera","Carrillera de celebración","Sobre base de batata y calabaza."]]],
@@ -113,10 +113,11 @@ function render(){
   }
   const rows=DISHES.map(([id,n])=>{
     const v=PEOPLE.filter(p=>all[p[0]][id]).map(p=>[p[1],+all[p[0]][id]]);
-    return{n,v,avg:v.length?v.reduce((s,x)=>s+x[1],0)/v.length:0};
+    const each=PEOPLE.map(p=>`<li><span>${p[1]}</span><b>${+all[p[0]][id]||"–"}</b></li>`).join("");
+    return{n,v,each,avg:v.length?v.reduce((s,x)=>s+x[1],0)/v.length:0};
   }).sort((a,b)=>b.avg-a.avg);
   const best=rows[0].avg;
-  $("rank").innerHTML=`<h2>${done?"Resultado final":"Resultado provisional"}</h2>`+rows.map(r=>`<div class="row ${best&&r.avg===best?"first":""}"><div class="top"><span>${r.n}</span><b>${r.v.length?r.avg.toFixed(1).replace(".",","):"–"}</b></div><div class="bar"><i style="width:${r.avg*10}%"></i></div><div class="det">${r.v.length?r.v.map(x=>`${x[0]} ${x[1]}`).join(" · "):"Sin votos todavía"}</div></div>`).join("");
+  $("rank").innerHTML=`<h2>${done?"Resultado final":"Resultado provisional"}</h2>`+rows.map(r=>`<div class="row ${best&&r.avg===best?"first":""}"><div class="top"><span>${r.n}</span><b>${r.v.length?r.avg.toFixed(1).replace(".",","):"–"}</b></div><div class="bar"><i style="width:${r.avg*10}%"></i></div><ul class="det">${r.each}</ul></div>`).join("");
 }
 async function refresh(){
   if(dirty||sending)return;
@@ -124,7 +125,11 @@ async function refresh(){
     const r=await fetch("/api/votos",{cache:"no-store"});if(!r.ok)throw 0;
     const d=await r.json();
     if(dirty||sending)return; // se ha votado mientras llegaba la respuesta
-    all=d;progress();render();
+    all=d;
+    // Voto que no llegó a enviarse antes de recargar: se recupera y se manda.
+    let pend=null;try{pend=JSON.parse(load("pend-"+me))}catch{}
+    if(me&&pend){all[me]={...all[me],...pend};dirty=true;render();send();return}
+    progress();render();
   }catch{if(!dirty&&!sending)say("Sin conexión. Reintentando…",true)}
 }
 // Un solo envío a la vez; si se vota durante el envío, se manda después lo último.
@@ -134,8 +139,9 @@ async function send(){
   while(dirty){
     dirty=false;say("Guardando…");
     try{
-      const r=await fetch("/api/votos",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({person:me,votes:all[me]})});
+      const r=await fetch("/api/votos",{method:"POST",keepalive:true,headers:{"content-type":"application/json"},body:JSON.stringify({person:me,votes:all[me]})});
       if(!r.ok)throw 0;
+      if(!dirty)save("pend-"+me,null);
     }catch{
       dirty=true;sending=false;say("No se ha guardado. Reintentando…",true);retry=setTimeout(send,3000);return;
     }
@@ -143,7 +149,7 @@ async function send(){
   sending=false;progress();
 }
 $("names").onclick=e=>{const p=e.target.dataset.p;if(!p)return;me=p;save("yo",p);tab="vote";progress();render();refresh()};
-$("vote").onclick=e=>{const{d,n}=e.target.dataset;if(!d||!all)return;all[me]={...all[me],[d]:+n};dirty=true;render();send()};
+$("vote").onclick=e=>{const{d,n}=e.target.dataset;if(!d||!all)return;all[me]={...all[me],[d]:+n};dirty=true;save("pend-"+me,JSON.stringify(all[me]));render();send()};
 $("change").onclick=()=>{if(dirty||sending)return say("Espera, se está guardando tu voto…",true);me=null;save("yo",null);revealed=false;render()};
 $("tabVote").onclick=()=>{tab="vote";render()};
 $("tabRank").onclick=()=>{tab="rank";render();refresh()};
