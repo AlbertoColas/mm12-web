@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#5f6650">
+<title>Menú de Nochevieja: a votar</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Tinos:ital,wght@0,400;0,700;1,400&display=swap">
+<style>
+:root{color-scheme:light;--sage:#5f6650;--deep:#3f4535;--card:#faf8f4;--ink:#2b2a27;--soft:#66625a;--gold:#8a6430;--line:#c9a878}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--sage);color:var(--ink);font:18px/1.45 Tinos,"Times New Roman",serif;padding:16px 12px 40px}
+main{max-width:520px;margin:auto;background:var(--card);padding:7px;border-radius:4px;box-shadow:0 10px 40px #0005}
+.frame{border:3px double var(--gold);border-radius:10px;padding:28px 16px 32px;text-align:center}
+.orn{display:flex;align-items:center;justify-content:center;gap:14px}
+.orn::before,.orn::after{content:"";width:64px;border-top:1px solid var(--gold)}
+.orn i{width:12px;height:12px;border-radius:50%;background:#b8923f}
+h1{font-size:36px;line-height:1.1;margin:16px 0 6px;text-transform:uppercase}
+h1 small{display:block;font-size:23px}
+.date{color:var(--gold);margin:0 0 20px}
+h2{font-size:18px;text-transform:uppercase;margin:34px 0 4px}
+h3{font-size:23px;font-weight:400;font-style:italic;margin:18px 0 2px;line-height:1.2}
+p{margin:0 0 10px}.soft{color:var(--soft)}
+button{font:inherit;color:inherit;background:none;border:1px solid var(--line);border-radius:6px;min-height:46px;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.names{display:grid;gap:10px;margin-top:18px}.names button{font-size:21px;min-height:54px}
+.names button:active{background:var(--deep);color:#fff}
+nav{display:grid;grid-template-columns:1fr 1fr;gap:8px;position:sticky;top:0;background:var(--card);padding:10px 0;z-index:1}
+[aria-pressed=true]{background:var(--deep);color:#fff;border-color:var(--deep);font-weight:700}
+.score{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:10px 0 24px}
+.who{margin:12px 0 0}.link{border:0;text-decoration:underline;color:var(--gold);padding:0 8px;min-height:44px}
+#status{min-height:26px;margin:4px 0 0}.err{color:#a3271c;font-weight:700}
+.row{text-align:left;padding:14px 0;border-bottom:1px solid #e4d8c5}
+.top{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.top b{font-size:28px}.top span{font-size:20px;font-style:italic}
+.bar{height:10px;background:#ece5d9;border-radius:5px;overflow:hidden;margin:6px 0}
+.bar i{display:block;height:100%;background:#7d8668}.first .bar i{background:#b8923f}
+.first .top span{font-weight:700;font-size:25px}
+.det{font-size:16px;color:var(--soft)}
+.prog{list-style:none;padding:0;margin:14px 0 20px;text-align:left}
+.prog li{display:flex;justify-content:space-between;border-bottom:1px solid #e4d8c5;padding:8px 0}
+.reveal{padding:0 20px}
+</style>
+</head>
+<body>
+<main><div class="frame">
+  <div class="orn"><i></i></div>
+  <h1><small>Menú de</small>Nochevieja</h1>
+  <p class="date">31 · 12 · 2026</p>
+
+  <section id="pick">
+    <p>¿Quién eres?</p>
+    <div class="names" id="names"></div>
+  </section>
+
+  <section id="app" hidden>
+    <p class="who">Vota <b id="me"></b><button class="link" id="change">Cambiar</button></p>
+    <nav><button id="tabVote">Votar</button><button id="tabRank">Resultados</button></nav>
+    <p id="status" class="soft" role="status"></p>
+    <div id="vote"></div>
+    <div id="rank" hidden></div>
+  </section>
+</div></main>
+<script>
+{
+const PEOPLE=[["andrea-piqueras","Andrea Piqueras"],["andrea-plaza","Andrea Plaza"],["borja","Borja"],["laura","Laura"],["paula","Paula"],["alberto","Alberto"]];
+const MENU=[
+ ["Para abrir boca",[["gambas","Gambas de bienvenida",""]]],
+ ["Los pequeños grandes pases",[
+  ["tartar","Coral de la última noche","Tartar de mango, aguacate y salmón con lima en oblea de arroz crujiente."],
+  ["hummus","Un hummus con mucho cuento","Hummus clásico, zanahoria salteada, pimentón y miel."],
+  ["brioche","El brioche que se viene arriba","Crema de aguacate, bacon y yema curada."],
+  ["pulpo","Un pulpo en las alturas","Vasito de puré de patata con pulpo, pimentón y aceite."]]],
+ ["Plato principal",[["carrillera","Carrillera de celebración","Sobre base de batata y calabaza."]]],
+ ["El final… es sorpresa",[["dulces","5 dulces secretos","by dulialau"]]]
+];
+const DISHES=MENU.flatMap(m=>m[1]), $=id=>document.getElementById(id);
+const save=(k,v)=>{try{v===null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch{}};
+const load=k=>{try{return localStorage.getItem(k)}catch{return null}};
+let me=load("yo"), all=null, tab="vote", revealed=false, dirty=false, sending=false, retry=0;
+if(!PEOPLE.some(p=>p[0]===me))me=null;
+
+$("names").innerHTML=PEOPLE.map(([id,n])=>`<button data-p="${id}">${n}</button>`).join("");
+$("vote").innerHTML=MENU.map(([t,ds])=>`<h2>${t}</h2>`+ds.map(([id,n,d])=>`<h3>${n}</h3>${d?`<p class="soft">${d}</p>`:""}<div class="score" role="group" aria-label="Nota para ${n}">${Array.from({length:10},(_,i)=>`<button data-d="${id}" data-n="${i+1}">${i+1}</button>`).join("")}</div>`).join("")).join("");
+
+const count=p=>Object.keys(all?.[p]||{}).length;
+function say(t,err){$("status").textContent=t;$("status").className=err?"err":"soft"}
+function progress(){
+  const n=count(me);
+  say(!all?"Cargando votos…":n===DISHES.length?"Has votado todo. Puedes cambiar tus notas.":`Del 1 al 10. Llevas ${n} de ${DISHES.length} platos.`);
+}
+function render(){
+  $("pick").hidden=!!me;$("app").hidden=!me;
+  if(!me)return;
+  $("me").textContent=PEOPLE.find(p=>p[0]===me)[1];
+  $("tabVote").setAttribute("aria-pressed",tab==="vote");$("tabRank").setAttribute("aria-pressed",tab==="rank");
+  $("vote").hidden=tab!=="vote";$("rank").hidden=tab!=="rank";
+  for(const b of $("vote").querySelectorAll("[data-d]")){
+    b.setAttribute("aria-pressed",all?.[me]?.[b.dataset.d]===+b.dataset.n);b.disabled=!all;
+  }
+  if(!all){$("rank").innerHTML="";return}
+  const done=PEOPLE.every(p=>count(p[0])===DISHES.length);
+  if(!done&&!revealed){
+    $("rank").innerHTML=`<h2>Aún es secreto</h2><p>El ranking se destapa cuando votéis todos.</p><ul class="prog">${PEOPLE.map(([id,n])=>`<li><span>${n}</span><b>${count(id)} de ${DISHES.length}</b></li>`).join("")}</ul><button class="reveal" id="reveal">Destaparlo ya</button>`;
+    return;
+  }
+  const rows=DISHES.map(([id,n])=>{
+    const v=PEOPLE.filter(p=>all[p[0]][id]).map(p=>[p[1],+all[p[0]][id]]);
+    return{n,v,avg:v.length?v.reduce((s,x)=>s+x[1],0)/v.length:0};
+  }).sort((a,b)=>b.avg-a.avg);
+  const best=rows[0].avg;
+  $("rank").innerHTML=`<h2>${done?"Resultado final":"Resultado provisional"}</h2>`+rows.map(r=>`<div class="row ${best&&r.avg===best?"first":""}"><div class="top"><span>${r.n}</span><b>${r.v.length?r.avg.toFixed(1).replace(".",","):"–"}</b></div><div class="bar"><i style="width:${r.avg*10}%"></i></div><div class="det">${r.v.length?r.v.map(x=>`${x[0]} ${x[1]}`).join(" · "):"Sin votos todavía"}</div></div>`).join("");
+}
+async function refresh(){
+  if(dirty||sending)return;
+  try{
+    const r=await fetch("/api/votos",{cache:"no-store"});if(!r.ok)throw 0;
+    const d=await r.json();
+    if(dirty||sending)return; // se ha votado mientras llegaba la respuesta
+    all=d;progress();render();
+  }catch{if(!dirty&&!sending)say("Sin conexión. Reintentando…",true)}
+}
+// Un solo envío a la vez; si se vota durante el envío, se manda después lo último.
+async function send(){
+  if(sending)return;
+  sending=true;clearTimeout(retry);
+  while(dirty){
+    dirty=false;say("Guardando…");
+    try{
+      const r=await fetch("/api/votos",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({person:me,votes:all[me]})});
+      if(!r.ok)throw 0;
+    }catch{
+      dirty=true;sending=false;say("No se ha guardado. Reintentando…",true);retry=setTimeout(send,3000);return;
+    }
+  }
+  sending=false;progress();
+}
+$("names").onclick=e=>{const p=e.target.dataset.p;if(!p)return;me=p;save("yo",p);tab="vote";progress();render();refresh()};
+$("vote").onclick=e=>{const{d,n}=e.target.dataset;if(!d||!all)return;all[me]={...all[me],[d]:+n};dirty=true;render();send()};
+$("change").onclick=()=>{if(dirty||sending)return say("Espera, se está guardando tu voto…",true);me=null;save("yo",null);revealed=false;render()};
+$("tabVote").onclick=()=>{tab="vote";render()};
+$("tabRank").onclick=()=>{tab="rank";render();refresh()};
+$("rank").onclick=e=>{if(e.target.id==="reveal"){revealed=true;render()}};
+progress();render();refresh();
+setInterval(()=>{if(!document.hidden)refresh()},5000);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)refresh()});
+}
+</script>
+</body>
+</html>

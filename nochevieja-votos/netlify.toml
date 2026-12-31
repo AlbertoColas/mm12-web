@@ -1,0 +1,8 @@
+[build]
+  publish = "public"
+  command = "echo listo"
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Robots-Tag = "noindex"
