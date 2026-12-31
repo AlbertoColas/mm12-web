@@ -74,7 +74,12 @@ const MENU=[
   ["brioche","El brioche que se viene arriba","Crema de aguacate, bacon y yema curada."],
   ["pulpo","Un pulpo en las alturas","Vasito de puré de patata con pulpo, pimentón y aceite."]]],
  ["Plato principal",[["carrillera","Carrillera de celebración","Sobre base de batata y calabaza."]]],
- ["El final… es sorpresa",[["dulces","5 dulces secretos","by dulialau"]]]
+ ["Los dulces de Dulcialau",[
+  ["limon","Limón & mango","Mini pavlova de merengue crujiente, corazón de curd de limón y mango, coronada con una delicada chantilly de vainilla."],
+  ["frambuesa","Frambuesa & almendra","Bizcocho tierno de almendra, miel y mantequilla, con el toque fresco y ligeramente ácido de la frambuesa."],
+  ["avellana","Avellana & chocolate","Galleta de avellanas tostadas y chocolate negro, con un corazón tierno y un sutil toque de Nutella."],
+  ["naranja","Cacao & naranja","Galleta de cacao intenso y chocolate negro, perfumada con ralladura de naranja."],
+  ["brownie","Doble chocolate","Brownie de chocolate negro y avellanas tostadas, cubierto con una cremosa ganache de chocolate con leche y miel."]]]
 ];
 const DISHES=MENU.flatMap(m=>m[1]), $=id=>document.getElementById(id);
 const save=(k,v)=>{try{v===null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch{}};
@@ -85,7 +90,7 @@ if(!PEOPLE.some(p=>p[0]===me))me=null;
 $("names").innerHTML=PEOPLE.map(([id,n])=>`<button data-p="${id}">${n}</button>`).join("");
 $("vote").innerHTML=MENU.map(([t,ds])=>`<h2>${t}</h2>`+ds.map(([id,n,d])=>`<h3>${n}</h3>${d?`<p class="soft">${d}</p>`:""}<div class="score" role="group" aria-label="Nota para ${n}">${Array.from({length:10},(_,i)=>`<button data-d="${id}" data-n="${i+1}">${i+1}</button>`).join("")}</div>`).join("")).join("");
 
-const count=p=>Object.keys(all?.[p]||{}).length;
+const count=p=>DISHES.filter(([id])=>all?.[p]?.[id]).length;
 function say(t,err){$("status").textContent=t;$("status").className=err?"err":"soft"}
 function progress(){
   const n=count(me);

@@ -1,7 +1,8 @@
 import { getStore } from "@netlify/blobs"
 
 const PEOPLE = ["andrea-piqueras", "andrea-plaza", "borja", "laura", "paula", "alberto"]
-const DISHES = ["gambas", "tartar", "hummus", "brioche", "pulpo", "carrillera", "dulces"]
+const DISHES = ["gambas", "tartar", "hummus", "brioche", "pulpo", "carrillera",
+  "limon", "frambuesa", "avellana", "naranja", "brownie"]
 
 const json = (body, status = 200) =>
   Response.json(body, { status, headers: { "cache-control": "no-store" } })
